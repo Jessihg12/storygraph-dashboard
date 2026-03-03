@@ -97,6 +97,39 @@ def get_enrichment(book):
     key = isbn if isbn and isbn.startswith("978") else f"{title}|{author}"
     return enrichment.get(key, {})
 
+# Award keywords that appear in Open Library subject strings
+AWARD_KEYWORDS = [
+    "hugo award", "nebula award", "booker prize", "pulitzer",
+    "national book award", "world fantasy", "locus award",
+    "carnegie medal", "newbery", "edgar award", "bram stoker",
+    "mythopoeic", "costa book", "orange prize", "women's prize",
+    "national book critics", "pen/faulkner", "kirkus prize",
+]
+
+def detect_awards(entry):
+    """Return awards for a cache entry.
+
+    Checks the cached awards list first. If empty, falls back to scanning
+    the cached subjects directly — catching both specific keyword matches
+    (e.g. 'hugo award') and the generic Open Library pattern where award
+    subjects are phrased as '<Name> winner' (e.g. 'Quill Award winner').
+    """
+    if entry.get("awards"):
+        return entry["awards"]
+    subjects = entry.get("subjects", [])
+    if not subjects:
+        return []
+    combined = " ".join(subjects).lower()
+    found = [kw.title() for kw in AWARD_KEYWORDS if kw in combined]
+    for s in subjects:
+        sl = s.lower()
+        if (
+            ("award winner" in sl or "prize winner" in sl or "medal winner" in sl)
+            and s not in found
+        ):
+            found.append(s)
+    return found
+
 # Build series stats from enrichment
 series_books = []
 award_books = []
@@ -105,12 +138,13 @@ for r in read_books + tbr_books:
     e = get_enrichment(r)
     if not e:
         continue
-    if e.get("awards"):
+    awards = detect_awards(e)
+    if awards:
         award_books.append({
             "title": r["Title"],
             "author": r["Authors"],
             "status": r["Read Status"],
-            "awards": e["awards"]
+            "awards": awards
         })
     if e.get("is_series"):
         series_name = ""
