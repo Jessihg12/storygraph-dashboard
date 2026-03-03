@@ -1,260 +1,327 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Reading Dashboard</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Georgia', serif;
-            background: #faf7f2;
-            color: #2c2c2c;
-            padding: 30px;
-        }
-        h1 {
-            text-align: center;
-            font-size: 2.2em;
-            color: #5a3e2b;
-            margin-bottom: 8px;
-        }
-        .subtitle {
-            text-align: center;
-            color: #888;
-            margin-bottom: 40px;
-            font-style: italic;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-        .stat-card {
-            background: white;
-            border-radius: 12px;
-            padding: 24px;
-            text-align: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-            border-top: 4px solid #c8a97e;
-        }
-        .stat-number {
-            font-size: 2.4em;
-            font-weight: bold;
-            color: #5a3e2b;
-        }
-        .stat-label {
-            font-size: 0.85em;
-            color: #888;
-            margin-top: 6px;
-        }
-        .charts-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 30px;
-            margin-bottom: 40px;
-        }
-        .chart-card {
-            background: white;
-            border-radius: 12px;
-            padding: 28px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-        }
-        .chart-card h2 {
-            font-size: 1.1em;
-            color: #5a3e2b;
-            margin-bottom: 20px;
-        }
-        .authors-table {
-            background: white;
-            border-radius: 12px;
-            padding: 28px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-            margin-bottom: 30px;
-        }
-        .authors-table h2 {
-            font-size: 1.1em;
-            color: #5a3e2b;
-            margin-bottom: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th {
-            text-align: left;
-            padding: 10px 12px;
-            background: #faf7f2;
-            color: #5a3e2b;
-            font-size: 0.85em;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #f0ebe3;
-            font-size: 0.95em;
-        }
-        tr:last-child td { border-bottom: none; }
-        tr:hover td { background: #faf7f2; }
-        .stars { color: #c8a97e; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Reading Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --ink:#1a1008; --paper:#f9f4ec; --cream:#f0e8d8;
+  --sienna:#8b4513; --gold:#c8923a; --light:#e8d5b7;
+  --muted:#7a6a58; --white:#ffffff;
+  --shadow:0 4px 24px rgba(90,50,10,0.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Lato',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+header{background:var(--sienna);padding:48px 40px 36px;text-align:center;position:relative;overflow:hidden}
+header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(255,255,255,0.03) 40px,rgba(255,255,255,0.03) 80px)}
+header h1{font-family:'Playfair Display',serif;font-size:3em;font-weight:900;color:var(--light);letter-spacing:-0.02em;position:relative}
+header p{color:rgba(232,213,183,0.7);font-size:0.95em;margin-top:8px;font-weight:300;letter-spacing:0.08em;text-transform:uppercase;position:relative}
+.container{max-width:1200px;margin:0 auto;padding:40px 24px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:40px}
+.stat-card{background:var(--white);border-radius:12px;padding:28px 20px;text-align:center;box-shadow:var(--shadow);border-bottom:4px solid var(--gold);transition:transform 0.2s}
+.stat-card:hover{transform:translateY(-3px)}
+.stat-number{font-family:'Playfair Display',serif;font-size:2.6em;font-weight:700;color:var(--sienna);line-height:1}
+.stat-label{font-size:0.78em;color:var(--muted);margin-top:8px;text-transform:uppercase;letter-spacing:0.06em}
+.section-title{font-family:'Playfair Display',serif;font-size:1.5em;color:var(--sienna);margin-bottom:24px;padding-bottom:10px;border-bottom:2px solid var(--light)}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:24px;margin-bottom:32px}
+.chart-card{background:var(--white);border-radius:14px;padding:28px;box-shadow:var(--shadow)}
+.chart-card h2{font-family:'Playfair Display',serif;font-size:1.05em;color:var(--sienna);margin-bottom:6px}
+.chart-hint{font-size:0.78em;color:var(--muted);margin-bottom:16px;font-style:italic}
+.table-card{background:var(--white);border-radius:14px;padding:28px;box-shadow:var(--shadow);margin-bottom:24px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 14px;background:var(--cream);color:var(--sienna);font-size:0.78em;text-transform:uppercase;letter-spacing:0.07em;font-weight:700}
+td{padding:11px 14px;border-bottom:1px solid var(--cream);font-size:0.92em}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fdf8f1}
+.stars{color:var(--gold)}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.75em;font-weight:700;background:var(--light);color:var(--sienna)}
+.tbr-age-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:32px}
+.age-bucket{background:var(--white);border-radius:12px;padding:20px;text-align:center;box-shadow:var(--shadow);cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;border-top:3px solid var(--light)}
+.age-bucket:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(90,50,10,0.15);border-top-color:var(--gold)}
+.age-bucket .num{font-family:'Playfair Display',serif;font-size:2em;color:var(--sienna);font-weight:700}
+.age-bucket .lbl{font-size:0.78em;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:0.05em}
+.enrich-card{background:linear-gradient(135deg,#fff8ee,#fdf0dc);border:1px dashed var(--gold);border-radius:14px;padding:28px;margin-bottom:32px;text-align:center}
+.enrich-card h2{font-family:'Playfair Display',serif;color:var(--sienna);margin-bottom:10px}
+.enrich-card p{color:var(--muted);font-size:0.92em;line-height:1.6}
+.enrich-card code{background:var(--cream);padding:2px 8px;border-radius:4px;font-size:0.88em;color:var(--sienna)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,16,8,0.55);backdrop-filter:blur(3px);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--white);border-radius:18px;padding:36px;max-width:700px;width:100%;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(90,50,10,0.25);animation:modalIn 0.25s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(0.96) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.modal-header h3{font-family:'Playfair Display',serif;font-size:1.4em;color:var(--sienna);line-height:1.3}
+.modal-close{background:var(--cream);border:none;border-radius:50%;width:36px;height:36px;font-size:1.1em;cursor:pointer;color:var(--muted);flex-shrink:0;margin-left:16px;transition:background 0.2s}
+.modal-close:hover{background:var(--light);color:var(--sienna)}
+.modal-book{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--cream);font-size:0.9em}
+.modal-book:last-child{border-bottom:none}
+.modal-book-title{font-weight:700;color:var(--ink)}
+.modal-book-author{color:var(--muted);font-size:0.85em;margin-top:2px}
+.modal-book-meta{color:var(--gold);font-weight:700;flex-shrink:0;margin-left:12px}
+.modal-sub{font-size:0.8em;color:var(--muted);margin-bottom:16px;font-style:italic}
+.modal-section-label{font-family:'Playfair Display',serif;font-size:1em;color:var(--sienna);margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--cream)}
+</style>
 </head>
 <body>
-    <h1>📚 My Reading Dashboard</h1>
-    <p class="subtitle">Powered by StoryGraph data</p>
+<header>
+  <h1>📚 My Reading Dashboard</h1>
+  <p>Powered by StoryGraph &middot; 401 books tracked</p>
+</header>
+<div class="container">
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-number">235</div>
-            <div class="stat-label">Books Read</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">143</div>
-            <div class="stat-label">On TBR List</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">4.18</div>
-            <div class="stat-label">Avg Star Rating</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">21</div>
-            <div class="stat-label">Did Not Finish</div>
-        </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-number">235</div><div class="stat-label">Books Read</div></div>
+    <div class="stat-card"><div class="stat-number">143</div><div class="stat-label">On TBR</div></div>
+    <div class="stat-card"><div class="stat-number">4.18</div><div class="stat-label">Avg Rating</div></div>
+    <div class="stat-card"><div class="stat-number">21</div><div class="stat-label">Did Not Finish</div></div>
+    <div class="stat-card"><div class="stat-number">2.9</div><div class="stat-label">Avg TBR Age (yrs)</div></div>
+    <div class="stat-card"><div class="stat-number">83,631</div><div class="stat-label">Pages Read</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h2>📅 Books Read Per Year</h2>
+      <p class="chart-hint">Click a bar to see the books</p>
+      <canvas id="yearChart"></canvas>
     </div>
-
-    <div class="charts-grid">
-        <div class="chart-card">
-            <h2>📅 Books Read Per Year</h2>
-            <canvas id="yearChart"></canvas>
-        </div>
-        <div class="chart-card">
-            <h2>⭐ Star Rating Distribution</h2>
-            <canvas id="ratingChart"></canvas>
-        </div>
-        <div class="chart-card">
-            <h2>📚 TBR Books Added Per Year</h2>
-            <canvas id="tbrChart"></canvas>
-        </div>
+    <div class="chart-card">
+      <h2>⭐ Star Rating Distribution</h2>
+      <p class="chart-hint">Click a bar to see which books</p>
+      <canvas id="ratingChart"></canvas>
     </div>
+  </div>
 
-    <div class="authors-table">
-        <h2>✍️ Most Read Authors</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Author</th>
-                    <th>Books Read</th>
-                    <th>Avg Rating</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>Sarah J. Maas</td>
-                    <td>16</td>
-                    <td class="stars">★★★★ 4.81</td>
-                </tr><tr>
-                    <td>2</td>
-                    <td>Susanne Valenti, Caroline Peckham</td>
-                    <td>10</td>
-                    <td class="stars">★★★★ 4.2</td>
-                </tr><tr>
-                    <td>3</td>
-                    <td>Jennifer L. Armentrout</td>
-                    <td>9</td>
-                    <td class="stars">★★★★ 4.33</td>
-                </tr><tr>
-                    <td>4</td>
-                    <td>Raven Kennedy</td>
-                    <td>7</td>
-                    <td class="stars">★★★★ 4.11</td>
-                </tr><tr>
-                    <td>5</td>
-                    <td>J.K. Rowling</td>
-                    <td>7</td>
-                    <td class="stars">★★★★★ 5.0</td>
-                </tr><tr>
-                    <td>6</td>
-                    <td>Stephanie Garber</td>
-                    <td>6</td>
-                    <td class="stars">★★★★★ 5.0</td>
-                </tr><tr>
-                    <td>7</td>
-                    <td>Cassandra Clare</td>
-                    <td>6</td>
-                    <td class="stars">★★★★ 4.38</td>
-                </tr><tr>
-                    <td>8</td>
-                    <td>Stephenie Meyer</td>
-                    <td>5</td>
-                    <td class="stars">★★★ 3.0</td>
-                </tr><tr>
-                    <td>9</td>
-                    <td>Leigh Bardugo</td>
-                    <td>5</td>
-                    <td class="stars">★★★ 3.8</td>
-                </tr><tr>
-                    <td>10</td>
-                    <td>Kerri Maniscalco</td>
-                    <td>5</td>
-                    <td class="stars">★★★★ 4.4</td>
-                </tr>
-            </tbody>
-        </table>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h2>📚 TBR Added Per Year</h2>
+      <p class="chart-hint">Click a bar to see what was added</p>
+      <canvas id="tbrChart"></canvas>
     </div>
+    <div class="chart-card">
+      <h2>✍️ Most Read Authors</h2>
+      <p class="chart-hint">Click a bar to see books + unread TBR</p>
+      <canvas id="authorChart"></canvas>
+    </div>
+  </div>
 
-    <script>
-        const brown = '#c8a97e';
-        const darkBrown = '#5a3e2b';
-        const lightBrown = '#e8d5b7';
+  <h2 class="section-title">⏳ TBR Age — How Long Has It Been Waiting?</h2>
+  <div class="tbr-age-grid">
+    <div class="age-bucket" onclick="showAgeBucket(this.dataset.key)" data-key="< 1 year"><div class="num">26</div><div class="lbl">< 1 year</div></div><div class="age-bucket" onclick="showAgeBucket(this.dataset.key)" data-key="1-2 years"><div class="num">18</div><div class="lbl">1-2 years</div></div><div class="age-bucket" onclick="showAgeBucket(this.dataset.key)" data-key="2-3 years"><div class="num">28</div><div class="lbl">2-3 years</div></div><div class="age-bucket" onclick="showAgeBucket(this.dataset.key)" data-key="3-5 years"><div class="num">62</div><div class="lbl">3-5 years</div></div><div class="age-bucket" onclick="showAgeBucket(this.dataset.key)" data-key="5+ years"><div class="num">9</div><div class="lbl">5+ years</div></div>
+  </div>
 
-        // Books per year chart
-        new Chart(document.getElementById('yearChart'), {
-            type: 'bar',
-            data: {
-                labels: ["2017", "2018", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],
-                datasets: [{
-                    label: 'Books Read',
-                    data: [20, 3, 26, 24, 48, 62, 29, 17, 6],
-                    backgroundColor: brown,
-                    borderRadius: 6
-                }]
-            },
-            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-        });
+  <div class="table-card">
+    <h2 class="section-title">✍️ Top Authors — Read &amp; Unread</h2>
+    <p class="chart-hint" style="margin-bottom:16px">Click a row to see all books read + unread TBR titles</p>
+    <table>
+      <thead><tr><th>#</th><th>Author</th><th>Read</th><th>Avg Rating</th><th>Unread on TBR</th></tr></thead>
+      <tbody>
+        <tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Sarah J. Maas">
+          <td>1</td><td><strong>Sarah J. Maas</strong></td>
+          <td><span class="badge">16</span></td>
+          <td class="stars">★ 4.81</td>
+          <td>1 book</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Susanne Valenti, Caroline Peckham">
+          <td>2</td><td><strong>Susanne Valenti, Caroline Peckham</strong></td>
+          <td><span class="badge">10</span></td>
+          <td class="stars">★ 4.2</td>
+          <td>2 books</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Jennifer L. Armentrout">
+          <td>3</td><td><strong>Jennifer L. Armentrout</strong></td>
+          <td><span class="badge">9</span></td>
+          <td class="stars">★ 4.33</td>
+          <td>5 books</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Raven Kennedy">
+          <td>4</td><td><strong>Raven Kennedy</strong></td>
+          <td><span class="badge">7</span></td>
+          <td class="stars">★ 4.11</td>
+          <td>1 book</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="J.K. Rowling">
+          <td>5</td><td><strong>J.K. Rowling</strong></td>
+          <td><span class="badge">7</span></td>
+          <td class="stars">★ 5.0</td>
+          <td>0 books</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Cassandra Clare">
+          <td>6</td><td><strong>Cassandra Clare</strong></td>
+          <td><span class="badge">6</span></td>
+          <td class="stars">★ 4.38</td>
+          <td>0 books</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Stephanie Garber">
+          <td>7</td><td><strong>Stephanie Garber</strong></td>
+          <td><span class="badge">6</span></td>
+          <td class="stars">★ 5.0</td>
+          <td>0 books</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Stephenie Meyer">
+          <td>8</td><td><strong>Stephenie Meyer</strong></td>
+          <td><span class="badge">5</span></td>
+          <td class="stars">★ 3.0</td>
+          <td>0 books</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Kerri Maniscalco">
+          <td>9</td><td><strong>Kerri Maniscalco</strong></td>
+          <td><span class="badge">5</span></td>
+          <td class="stars">★ 4.4</td>
+          <td>0 books</td>
+        </tr><tr style="cursor:pointer" onclick="showAuthor(this.dataset.author)" data-author="Leigh Bardugo">
+          <td>10</td><td><strong>Leigh Bardugo</strong></td>
+          <td><span class="badge">5</span></td>
+          <td class="stars">★ 3.8</td>
+          <td>2 books</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-        // Rating distribution chart
-        new Chart(document.getElementById('ratingChart'), {
-            type: 'bar',
-            data: {
-                labels: ["5.0", "4.75", "4.5", "4.25", "4.0", "3.75", "3.5", "3.25", "3.0", "2.75", "2.5", "2.0", "1.0"],
-                datasets: [{
-                    label: 'Books',
-                    data: [75, 6, 14, 5, 67, 6, 5, 1, 30, 1, 1, 3, 2],
-                    backgroundColor: darkBrown,
-                    borderRadius: 6
-                }]
-            },
-            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-        });
+  
+  <h2 class="section-title">🔮 Series &amp; Award Insights</h2>
+  <div class="stats-grid" style="margin-bottom:24px">
+    <div class="stat-card"><div class="stat-number">365</div><div class="stat-label">Books Enriched</div></div>
+    <div class="stat-card"><div class="stat-number">114</div><div class="stat-label">Series Books Found</div></div>
+    <div class="stat-card"><div class="stat-number">0</div><div class="stat-label">Award-Linked Books</div></div>
+  </div>
 
-        // TBR by year chart
-        new Chart(document.getElementById('tbrChart'), {
-            type: 'bar',
-            data: {
-                labels: ["2017", "2018", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],
-                datasets: [{
-                    label: 'Books Added',
-                    data: [1, 3, 4, 28, 31, 28, 22, 22, 4],
-                    backgroundColor: lightBrown,
-                    borderRadius: 6
-                }]
-            },
-            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-        });
-    </script>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h2>📚 Series Books Detected</h2>
+      <p class="chart-hint">Click a row to see details</p>
+      <div id="seriesList" style="max-height:320px;overflow-y:auto"></div>
+    </div>
+    <div class="chart-card">
+      <h2>🏆 Award-Linked Books</h2>
+      <p class="chart-hint">Books whose descriptions mention major awards</p>
+      <div id="awardsList" style="max-height:320px;overflow-y:auto"></div>
+    </div>
+  </div>
+  
+
+  
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle"></h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p class="modal-sub" id="modalSub"></p>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const seriesBooks = [{"title": "The Wise Man's Fear", "author": "Patrick Rothfuss", "status": "read", "series_name": "The Kingkiller Chronicle, Day 2", "page_count": 994}, {"title": "Heartless Sky", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "Zodiac Academy, 7", "page_count": 714}, {"title": "The Hunger Games", "author": "Suzanne Collins", "status": "read", "series_name": "", "page_count": null}, {"title": "Mockingjay", "author": "Suzanne Collins", "status": "read", "series_name": "", "page_count": null}, {"title": "Allegiant", "author": "Veronica Roth", "status": "read", "series_name": "Divergent Trilogy", "page_count": 526}, {"title": "The Assassin's Blade", "author": "Sarah J. Maas", "status": "read", "series_name": "Throne of Glass", "page_count": 448}, {"title": "Throne of Glass", "author": "Sarah J. Maas", "status": "read", "series_name": "Throne of Glass", "page_count": 428}, {"title": "A Curse for True Love", "author": "Stephanie Garber", "status": "read", "series_name": "Once Upon a Broken Heart", "page_count": 400}, {"title": "The Ballad of Never After", "author": "Stephanie Garber", "status": "read", "series_name": "Once Upon a Broken Heart", "page_count": 416}, {"title": "Twilight", "author": "Stephenie Meyer", "status": "read", "series_name": "", "page_count": 544}, {"title": "Cursed Fates", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "", "page_count": 704}, {"title": "A Court of Mist and Fury", "author": "Sarah J. Maas", "status": "read", "series_name": "", "page_count": 640}, {"title": "Ruthless Fae", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "Zodiac Academy", "page_count": 473}, {"title": "The Cruel Prince", "author": "Holly Black", "status": "read", "series_name": "", "page_count": null}, {"title": "The Adventures of Huckleberry Finn", "author": "Mark Twain", "status": "read", "series_name": "Penguin Classics", "page_count": 327}, {"title": "Divergent", "author": "Veronica Roth", "status": "read", "series_name": "", "page_count": 295}, {"title": "Onyx Storm", "author": "Rebecca Yarros", "status": "read", "series_name": "Empyrean", "page_count": 527}, {"title": "A Court of Wings and Ruin", "author": "Sarah J. Maas", "status": "read", "series_name": "A Court of Thorns and Roses #3", "page_count": 705}, {"title": "Harry Potter and the Order of the Phoenix", "author": "J.K. Rowling", "status": "read", "series_name": "", "page_count": 302}, {"title": "Harry Potter and the Deathly Hallows", "author": "J.K. Rowling", "status": "read", "series_name": "Harry Potter, #7", "page_count": 608}, {"title": "Darkfever", "author": "Karen Marie Moning", "status": "read", "series_name": "The Fever series", "page_count": 304}, {"title": "Queen of Shadows", "author": "Sarah J. Maas", "status": "read", "series_name": "Throne of Glass", "page_count": 656}, {"title": "The Other Boleyn Girl", "author": "Philippa Gregory", "status": "read", "series_name": "The Plantagenet and Tudor Novels", "page_count": 664}, {"title": "The Scarlet Letter", "author": "Nathaniel Hawthorne", "status": "read", "series_name": "Penguin classics", "page_count": 238}, {"title": "Glass Sword", "author": "Victoria Aveyard", "status": "read", "series_name": "Red Queen", "page_count": 444}, {"title": "A Touch of Darkness", "author": "Scarlett St. Clair", "status": "read", "series_name": "", "page_count": 379}, {"title": "Eclipse", "author": "Stephenie Meyer", "status": "read", "series_name": "", "page_count": null}, {"title": "King's Cage", "author": "Victoria Aveyard", "status": "read", "series_name": "", "page_count": 544}, {"title": "The Old Man and the Sea", "author": "Ernest Hemingway", "status": "read", "series_name": "Scribner classics", "page_count": 93}, {"title": "House of Sky and Breath", "author": "Sarah J. Maas", "status": "read", "series_name": "Crescent City, Book 2", "page_count": 768}, {"title": "Six of Crows", "author": "Leigh Bardugo", "status": "read", "series_name": "", "page_count": null}, {"title": "Kingdom of the Cursed", "author": "Kerri Maniscalco", "status": "read", "series_name": "", "page_count": 448}, {"title": "Breaking Dawn", "author": "Stephenie Meyer", "status": "read", "series_name": "", "page_count": null}, {"title": "Kingdom of Ash", "author": "Sarah J. Maas", "status": "read", "series_name": "", "page_count": 987}, {"title": "Shadow and Bone", "author": "Leigh Bardugo", "status": "read", "series_name": "", "page_count": 416}, {"title": "Shadow of Night", "author": "Deborah Harkness", "status": "read", "series_name": "All Souls Trilogy (Book 2)", "page_count": 592}, {"title": "Heartless Hunter", "author": "Kristen Ciccarelli", "status": "read", "series_name": "The Crimson Moth", "page_count": 406}, {"title": "East of Eden", "author": "John Steinbeck", "status": "read", "series_name": "", "page_count": 601}, {"title": "The Queen of Nothing", "author": "Holly Black", "status": "read", "series_name": "", "page_count": 336}, {"title": "Insurgent", "author": "Veronica Roth", "status": "read", "series_name": "Divergent", "page_count": 525}, {"title": "Siege and Storm", "author": "Leigh Bardugo", "status": "read", "series_name": "", "page_count": null}, {"title": "Caraval", "author": "Stephanie Garber", "status": "read", "series_name": "Caraval #1", "page_count": 407}, {"title": "City of Lost Souls", "author": "Cassandra Clare", "status": "read", "series_name": "The Mortal Instruments", "page_count": null}, {"title": "Queen of Myth and Monsters", "author": "Scarlett St. Clair", "status": "read", "series_name": "", "page_count": 384}, {"title": "The Wicked King", "author": "Holly Black", "status": "read", "series_name": "", "page_count": null}, {"title": "Legendary", "author": "Stephanie Garber", "status": "read", "series_name": "A Caraval novel -- [2]", "page_count": 451}, {"title": "The Atlas Six", "author": "Olivie Blake", "status": "read", "series_name": "The Atlas", "page_count": 375}, {"title": "Storm and Fury", "author": "Jennifer L. Armentrout", "status": "read", "series_name": "The Harbinger, #1", "page_count": 504}, {"title": "The Stolen Heir", "author": "Holly Black", "status": "read", "series_name": "The Stolen Heir Duology", "page_count": 376}, {"title": "Catching Fire", "author": "Suzanne Collins", "status": "read", "series_name": "", "page_count": null}, {"title": "Outlander", "author": "Diana Gabaldon", "status": "read", "series_name": "Outlander (1)", "page_count": 896}, {"title": "Voyager", "author": "Diana Gabaldon", "status": "read", "series_name": "Outlander (3)", "page_count": 880}, {"title": "Savage Fae", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "", "page_count": 550}, {"title": "Throne of Glass", "author": "Sarah J. Maas", "status": "read", "series_name": "", "page_count": 432}, {"title": "A Court of Thorns and Roses", "author": "Sarah J. Maas", "status": "read", "series_name": "A Court of Thorns and Roses", "page_count": 432}, {"title": "A Torch Against the Night", "author": "Sabaa Tahir", "status": "read", "series_name": "", "page_count": null}, {"title": "Once Upon a Broken Heart", "author": "Stephanie Garber", "status": "read", "series_name": "Once Upon a Broken Heart (#1)", "page_count": 408}, {"title": "Phantasma", "author": "Kaylie Smith", "status": "read", "series_name": "", "page_count": 401}, {"title": "City of Glass", "author": "Cassandra Clare", "status": "read", "series_name": "The Mortal Instruments", "page_count": 541}, {"title": "From Blood and Ash", "author": "Jennifer L. Armentrout", "status": "read", "series_name": "", "page_count": null}, {"title": "Ninth House", "author": "Leigh Bardugo", "status": "read", "series_name": "Alex Stern volume 1", "page_count": 458}, {"title": "New Moon", "author": "Stephenie Meyer", "status": "read", "series_name": "", "page_count": 464}, {"title": "Crown of Midnight", "author": "Sarah J. Maas", "status": "read", "series_name": "", "page_count": 432}, {"title": "Dead Until Dark", "author": "Charlaine Harris", "status": "read", "series_name": "Sookie Stackshouse Series", "page_count": 260}, {"title": "A Touch of Ruin", "author": "Scarlett St. Clair", "status": "read", "series_name": "", "page_count": 418}, {"title": "Kingdom of the Feared", "author": "Kerri Maniscalco", "status": "read", "series_name": "", "page_count": null}, {"title": "An Ember in the Ashes", "author": "Sabaa Tahir", "status": "read", "series_name": "", "page_count": 464}, {"title": "House of Earth and Blood", "author": "Sarah J. Maas", "status": "read", "series_name": "Crescent City, Book 1", "page_count": 803}, {"title": "The Chronicles of Narnia", "author": "C.S. Lewis", "status": "read", "series_name": "Chronicles of Narnia", "page_count": 768}, {"title": "The Will of the Many", "author": "James Islington", "status": "read", "series_name": "Hierarchy", "page_count": 640}, {"title": "City of Bones", "author": "Cassandra Clare", "status": "read", "series_name": "The Mortal Instruments", "page_count": 485}, {"title": "Jane Eyre", "author": "Charlotte Bront\u00eb", "status": "read", "series_name": "Penguin classics", "page_count": 532}, {"title": "Kingdom of the Wicked", "author": "Kerri Maniscalco", "status": "read", "series_name": "", "page_count": 448}, {"title": "Heir of Fire", "author": "Sarah J. Maas", "status": "read", "series_name": "Throne of Glass", "page_count": 565}, {"title": "The Bone Witch", "author": "Rin Chupeco", "status": "read", "series_name": "The Bone Witch, #1", "page_count": 411}, {"title": "Iron Flame", "author": "Rebecca Yarros", "status": "read", "series_name": "The Empyrean", "page_count": 640}, {"title": "Fourth Wing", "author": "Rebecca Yarros", "status": "read", "series_name": "The Empyrean v.1", "page_count": 517}, {"title": "The Outsiders", "author": "S.E. Hinton", "status": "read", "series_name": "Penguin Classics", "page_count": 136}, {"title": "A Court of Silver Flames", "author": "Sarah J. Maas", "status": "read", "series_name": "A Court of Thorns and Roses, Book 5", "page_count": 757}, {"title": "Rebel Witch", "author": "Kristen Ciccarelli", "status": "read", "series_name": "The Crimson Moth", "page_count": 464}, {"title": "A Court of Frost and Starlight", "author": "Sarah J. Maas", "status": "read", "series_name": "", "page_count": 272}, {"title": "Stars of Fortune", "author": "Nora Roberts", "status": "read", "series_name": "The guardians trilogy -- book 1", "page_count": 314}, {"title": "Shadow Princess", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "", "page_count": 653}, {"title": "Red Queen", "author": "Victoria Aveyard", "status": "read", "series_name": "", "page_count": 416}, {"title": "The Name of the Wind", "author": "Patrick Rothfuss", "status": "read", "series_name": "The Kingkiller Chronicle", "page_count": 662}, {"title": "Fated Throne", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "", "page_count": 664}, {"title": "Dark Fae", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "", "page_count": 538}, {"title": "Harry Potter and the Goblet of Fire", "author": "J.K. Rowling", "status": "read", "series_name": "", "page_count": 302}, {"title": "The Strength of the Few", "author": "James Islington", "status": "read", "series_name": "Hierarchy", "page_count": 736}, {"title": "Vicious Fae", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "", "page_count": 641}, {"title": "Dreams of Gods & Monsters", "author": "Laini Taylor", "status": "read", "series_name": "Daughter of Smoke & Bone", "page_count": 640}, {"title": "Phantasma", "author": "Kaylie Smith", "status": "read", "series_name": "Wicked Games", "page_count": 497}, {"title": "The Awakening", "author": "Susanne Valenti, Caroline Peckham", "status": "read", "series_name": "", "page_count": 484}, {"title": "The Picture of Dorian Gray", "author": "Oscar Wilde", "status": "to-read", "series_name": "Penguin classics", "page_count": 252}, {"title": "Rebel", "author": "Bernard Cornwell", "status": "to-read", "series_name": "The Nathaniel Starbuck chronicles -- bk. 1", "page_count": 402}, {"title": "The Way of Kings", "author": "Brandon Sanderson", "status": "to-read", "series_name": "", "page_count": 1008}, {"title": "A Tale of Two Cities", "author": "Charles Dickens", "status": "to-read", "series_name": "Penguin Classics", "page_count": null}, {"title": "Three Dark Crowns", "author": "Kendare Blake", "status": "to-read", "series_name": "Three Dark Crowns", "page_count": 398}, {"title": "The Girl Who Kicked the Hornet's Nest", "author": "Stieg Larsson", "status": "to-read", "series_name": "The Millennium Trilogy #3", "page_count": 566}, {"title": "Sorrow and Starlight", "author": "Susanne Valenti, Caroline Peckham", "status": "to-read", "series_name": "", "page_count": 831}, {"title": "Drums of Autumn", "author": "Diana Gabaldon", "status": "to-read", "series_name": "Outlander (4)", "page_count": 896}, {"title": "The Girl Who Played with Fire", "author": "Stieg Larsson", "status": "to-read", "series_name": "Millennium, #2", "page_count": 503}, {"title": "Daughter of the Moon Goddess", "author": "Sue Lynn Tan", "status": "to-read", "series_name": "The Celestial Kingdom Duology", "page_count": 512}, {"title": "The Last Kingdom", "author": "Bernard Cornwell", "status": "to-read", "series_name": "Saxon Chronicles (1)", "page_count": 351}, {"title": "A Dawn of Onyx", "author": "Kate Golden", "status": "to-read", "series_name": "", "page_count": 400}, {"title": "House of Flame and Shadow", "author": "Sarah J. Maas", "status": "to-read", "series_name": "", "page_count": 835}, {"title": "A Heart So Fierce and Broken", "author": "Brigid Kemmerer", "status": "to-read", "series_name": "", "page_count": 464}, {"title": "Quicksilver", "author": "Callie Hart", "status": "to-read", "series_name": "", "page_count": 624}, {"title": "Moon Called", "author": "Patricia Briggs", "status": "to-read", "series_name": "Mercy Thompson", "page_count": 288}, {"title": "The Prisoner's Throne ", "author": "Holly Black", "status": "to-read", "series_name": "Elfhame; The Stolen Heir Duology", "page_count": 356}, {"title": "Heartless", "author": "Marissa Meyer", "status": "to-read", "series_name": "The lunar chronicles", "page_count": 453}, {"title": "Shield of Sparrows", "author": "Devney Perry", "status": "to-read", "series_name": "Shield of Sparrows", "page_count": 528}, {"title": "Elantris", "author": "Brandon Sanderson", "status": "to-read", "series_name": "", "page_count": 638}, {"title": "The Inheritance Games", "author": "Jennifer Lynn Barnes", "status": "to-read", "series_name": "The Inheritance Games", "page_count": 386}];
+const awardBooks  = [];
+
+// Render series list
+const seriesEl = document.getElementById('seriesList');
+if (seriesEl) {
+  if (seriesBooks.length === 0) {
+    seriesEl.innerHTML = '<p style="color:#aaa;font-size:0.9em;padding:12px">No series books detected yet.</p>';
+  } else {
+    seriesEl.innerHTML = seriesBooks.map(b => `
+      <div class="modal-book">
+        <div>
+          <div class="modal-book-title">${b.title}</div>
+          <div class="modal-book-author">${b.author}${b.series_name ? ' · <em>' + b.series_name + '</em>' : ''}</div>
+        </div>
+        <div class="modal-book-meta" style="font-size:0.78em;color:#7a6a58">${b.status === 'read' ? '✅ Read' : '📚 TBR'}</div>
+      </div>`).join('');
+  }
+}
+
+// Render awards list
+const awardsEl = document.getElementById('awardsList');
+if (awardsEl) {
+  if (awardBooks.length === 0) {
+    awardsEl.innerHTML = '<p style="color:#aaa;font-size:0.9em;padding:12px">No award-linked books detected yet.</p>';
+  } else {
+    awardsEl.innerHTML = awardBooks.map(b => `
+      <div class="modal-book">
+        <div>
+          <div class="modal-book-title">${b.title}</div>
+          <div class="modal-book-author">${b.author}</div>
+          <div style="font-size:0.78em;color:var(--gold);margin-top:3px">🏆 ${b.awards.join(', ')}</div>
+        </div>
+        <div class="modal-book-meta" style="font-size:0.78em;color:#7a6a58">${b.status === 'read' ? '✅ Read' : '📚 TBR'}</div>
+      </div>`).join('');
+  }
+}
+const ratingMap    = {"5.0": [{"title": "The Wise Man's Fear", "author": "Patrick Rothfuss"}, {"title": "The Hunger Games", "author": "Suzanne Collins"}, {"title": "Mockingjay", "author": "Suzanne Collins"}, {"title": "The Assassin's Blade", "author": "Sarah J. Maas"}, {"title": "A Curse for True Love", "author": "Stephanie Garber"}, {"title": "The Ballad of Never After", "author": "Stephanie Garber"}, {"title": "The Shadows Rule All", "author": "Abigail Owen"}, {"title": "The Liar's Crown", "author": "Abigail Owen"}, {"title": "A Painted House", "author": "John Grisham"}, {"title": "A Court of Mist and Fury", "author": "Sarah J. Maas"}, {"title": "Tower of Dawn", "author": "Sarah J. Maas"}, {"title": "The Cruel Prince", "author": "Holly Black"}, {"title": "A Court of Wings and Ruin", "author": "Sarah J. Maas"}, {"title": "Harry Potter and the Order of the Phoenix", "author": "J.K. Rowling"}, {"title": "Queen of Shadows", "author": "Sarah J. Maas"}, {"title": "The Time Traveler's Wife", "author": "Audrey Niffenegger"}, {"title": "Nightbane", "author": "Alex Aster"}, {"title": "A Kingdom of Flesh and Fire", "author": "Jennifer L. Armentrout"}, {"title": "Bow Before the Elf Queen", "author": "J.M. Kearl"}, {"title": "House of Sky and Breath", "author": "Sarah J. Maas"}, {"title": "Kingdom of the Cursed", "author": "Kerri Maniscalco"}, {"title": "Kingdom of Ash", "author": "Sarah J. Maas"}, {"title": "Heartless Hunter", "author": "Kristen Ciccarelli"}, {"title": "Finale", "author": "Stephanie Garber"}, {"title": "Spinning Silver", "author": "Naomi Novik"}, {"title": "The Becoming", "author": "Nora Roberts"}, {"title": "Lightlark", "author": "Alex Aster"}, {"title": "The Queen of Nothing", "author": "Holly Black"}, {"title": "Insurgent", "author": "Veronica Roth"}, {"title": "Caraval", "author": "Stephanie Garber"}, {"title": "The Wicked King", "author": "Holly Black"}, {"title": "Legendary", "author": "Stephanie Garber"}, {"title": "The Pillars of the Earth", "author": "Ken Follett"}, {"title": "A Man Called Ove", "author": "Fredrik Backman"}, {"title": "Catching Fire", "author": "Suzanne Collins"}, {"title": "Outlander", "author": "Diana Gabaldon"}, {"title": "Empire of Storms", "author": "Sarah J. Maas"}, {"title": "Savage Fae", "author": "Susanne Valenti, Caroline Peckham"}, {"title": "Throne of Glass", "author": "Sarah J. Maas"}, {"title": "A Court of Thorns and Roses", "author": "Sarah J. Maas"}, {"title": "Once Upon a Broken Heart", "author": "Stephanie Garber"}, {"title": "The Secret Life of Bees", "author": "Sue Monk Kidd"}, {"title": "Feminine Appeal: Seven Virtues of a Godly Wife and Mother", "author": "Carolyn Mahaney"}, {"title": "The Stolen Throne", "author": "Abigail Owen"}, {"title": "Harry Potter and the Chamber of Secrets", "author": "J.K. Rowling"}, {"title": "From Blood and Ash", "author": "Jennifer L. Armentrout"}, {"title": "The Hobbit", "author": "J.R.R. Tolkien"}, {"title": "Crown of Midnight", "author": "Sarah J. Maas"}, {"title": "Kingdom of the Feared", "author": "Kerri Maniscalco"}, {"title": "House of Earth and Blood", "author": "Sarah J. Maas"}, {"title": "Spark of the Everflame", "author": "Penn Cole"}, {"title": "Powerless", "author": "Lauren Roberts"}, {"title": "Harry Potter and the Sorcerer's Stone", "author": "J.K. Rowling"}, {"title": "Jane Eyre", "author": "Charlotte Bront\u00eb"}, {"title": "Kingdom of the Wicked", "author": "Kerri Maniscalco"}, {"title": "Iron Flame", "author": "Rebecca Yarros"}, {"title": "Fourth Wing", "author": "Rebecca Yarros"}, {"title": "A Light in the Flame", "author": "Jennifer L. Armentrout"}, {"title": "Little Women", "author": "Louisa May Alcott"}, {"title": "These Twisted Bonds", "author": "Lexi Ryan"}, {"title": "Before We Were Yours", "author": "Lisa Wingate"}, {"title": "Of Mice and Men", "author": "John Steinbeck"}, {"title": "A Court of Silver Flames", "author": "Sarah J. Maas"}, {"title": "Harry Potter and the Prisoner of Azkaban", "author": "J.K. Rowling"}, {"title": "Rebel Witch", "author": "Kristen Ciccarelli"}, {"title": "Harry Potter and the Half-Blood Prince", "author": "J.K. Rowling"}, {"title": "Red Queen", "author": "Victoria Aveyard"}, {"title": "The Name of the Wind", "author": "Patrick Rothfuss"}, {"title": "A Shadow in the Ember", "author": "Jennifer L. Armentrout"}, {"title": "Fated Throne", "author": "Susanne Valenti, Caroline Peckham"}, {"title": "Dark Fae", "author": "Susanne Valenti, Caroline Peckham"}, {"title": "Harry Potter and the Goblet of Fire", "author": "J.K. Rowling"}, {"title": "The Invisible Life of Addie LaRue", "author": "V.E. Schwab"}, {"title": "The Strength of the Few", "author": "James Islington"}, {"title": "Vicious Fae", "author": "Susanne Valenti, Caroline Peckham"}], "4.75": [{"title": "Glow of the Everflame", "author": "Penn Cole"}, {"title": "Reckless", "author": "Lauren Roberts"}, {"title": "These Hollow Vows", "author": "Lexi Ryan"}, {"title": "Heat of the Everflame", "author": "Penn Cole"}, {"title": "The Will of the Many", "author": "James Islington"}, {"title": "The Narrow Road Between Desires", "author": "Patrick Rothfuss"}], "4.0": [{"title": "Heartless Sky", "author": "Susanne Valenti, Caroline Peckham"}, {"title": "Allegiant", "author": "Veronica Roth"}, {"title": "Throne of Glass", "author": "Sarah J. Maas"}, {"title": "Rage and Ruin", "author": "Jennifer L. Armentrout"}, {"title": "The Great Alone", "author": "Kristin Hannah"}, {"title": "Cursed Fates", "author": "Susanne Valenti, Caroline Peckham"}, {"title": "Where the Lost Wander", "author": "Amy Harmon"}, {"title": "The Adventures of Huckleberry Finn", "author": "Mark Twain"}, {"title": "The Four Winds", "author": "Kristin Hannah"}, {"title": "A Reaper at the Gates", "author": "Sabaa Tahir"}, {"title": "Serpent & Dove", "author": "Shelby Mahurin"}, {"title": "The Other Boleyn Girl", "author": "Philippa Gregory"}, {"title": "Daughter of No Worlds", "author": "Carissa Broadbent"}, {"title": "A Touch of Darkness", "author": "Scarlett St. Clair"}, {"title": "The Awakening", "author": "Nora Roberts"}, {"title": "The Girl with the Dragon Tattoo", "author": "Stieg Larsson"}, {"title": "Where the Crawdads Sing", "author": "Delia Owens"}, {"title": "A Curse of Blood & Stone", "author": "K.A. Tucker"}, {"title": "What Lies Beyond the Veil", "author": "Harper L. Woods"}, {"title": "The Midnight Library", "author": "Matt Haig"}, {"title": "Shadow and Bone", "author": "Leigh Bardugo"}, {"title": "Shadow of Night", "author": "Deborah Harkness"}, {"title": "All the Light We Cannot See", "author": "Anthony Doerr"}, {"title": "The Great Gatsby", "author": "F. Scott Fitzgerald"}, {"title": "The Lion, the Witch and the Wardrobe", "author": "C.S. Lewis"}, {"title": "The Glass Castle", "author": "Jeannette Walls"}, {"title": "Little Fires Everywhere", "author": "Celeste Ng"}, {"title": "Siege and Storm", "author": "Leigh Bardugo"}, {"title": "What the River Knows", "author": "Isabel Iba\u00f1ez"}, {"title": "The Ever King", "author": "LJ Andrews"}, {"title": "Queen of Myth and Monsters", "author": "Scarlett St. Clair"}, {"title": "Storm and Fury", "author": "Jennifer L. Armentrout"}, {"title": "Throne of the Fallen", "author": "Kerri Maniscalco"}, {"title": "Voyager", "author": "Diana Gabaldon"}, {"title": "A Torch Against the Night", "author": "Sabaa Tahir"}, {"title": "Phantasma", "author": "Kaylie Smith"}, {"title": "Educated", "author": "Tara Westover"}, {"title": "Trial of the Sun Queen", "author": "Nisha J. Tuli"}, {"title": "Grace and Glory", "author": "Jennifer L. Armentrout"}, {"title": "Ninth House", "author": "Leigh Bardugo"}, {"title": "Wicked Wings", "author": "Elizabeth Briggs"}, {"title": "Gold", "author": "Raven Kennedy"}, {"title": "A Touch of Ruin", "author": "Scarlett St. Clair"}, {"title": "An Ember in the Ashes", "author": "Sabaa Tahir"}, {"title": "Ash and Feather", "author": "S.M. Gaither"}, {"title": "Dragonfly in Amber", "author": "Diana Gabaldon"}, {"title": "The Evening and the Morning", "author": "Ken Follett"}, {"title": "A Fate of Wrath & Flame", "author": "K.A. Tucker"}, {"title": "Die Einhornchroniken 2 - Das Geheimnis des Fl\u00fcsterers", "author": "Bruce Coville"}, {"title": "Skyshade", "author": "Alex Aster"}, {"title": "The Hobbit: Graphic Novel", "author": "Chuck Dixon"}, {"title": "Heir of Fire", "author": "Sarah J. Maas"}, {"title": "The Book Thief", "author": "Markus Zusak"}, {"title": "Beneath a Scarlet Sky", "author": "Mark T. Sullivan"}, {"title": "Rose in Chains", "author": "Julie Soto"}, {"title": "The Crown of Gilded Bones", "author": "Jennifer L. Armentrout"}, {"title": "Runtuh dan Tumbuh", "author": "Leigh Bardugo"}, {"title": "World Without End", "author": "Ken Follett"}, {"title": "What Lurks Between the Fates", "author": "Harper L. Woods"}, {"title": "A Court of Frost and Starlight", "author": "Sarah J. Maas"}, {"title": "The Giver of Stars", "author": "Jojo Moyes"}, {"title": "Shadow Princess", "author": "Susanne Valenti, Caroline Peckham"}, {"title": "Curse of Shadows and Thorns", "author": "LJ Andrews"}, {"title": "Pride and Prejudice", "author": "Jane Austen"}, {"title": "The Choice", "author": "Nora Roberts"}, {"title": "Phantasma", "author": "Kaylie Smith"}, {"title": "The Reckoning", "author": "Susanne Valenti, Caroline Peckham"}], "3.5": [{"title": "Court of Ice and Ash", "author": "LJ Andrews"}, {"title": "Goldfinch", "author": "Raven Kennedy"}, {"title": "Goldfinch", "author": "Raven Kennedy"}, {"title": "Starling House", "author": "Alix E. Harrow"}, {"title": "Crave", "author": "Tracy Wolff"}], "3.75": [{"title": "The Nightingale", "author": "Kristin Hannah"}, {"title": "City of Fallen Angels", "author": "Cassandra Clare"}, {"title": "Vale of Dreams", "author": "C.N. Crawford"}, {"title": "Flame and Sparrow", "author": "S.M. Gaither"}, {"title": "Avalon Tower", "author": "Alex Rivers, C.N. Crawford"}, {"title": "A Queen of Thieves & Chaos", "author": "K.A. Tucker"}], "4.25": [{"title": "Lady of Darkness", "author": "Melissa K. Roehrich"}, {"title": "Gild", "author": "Raven Kennedy"}, {"title": "The Stolen Heir", "author": "Holly Black"}, {"title": "A Discovery of Witches", "author": "Deborah Harkness"}, {"title": "Where the Library Hides", "author": "Isabel Iba\u00f1ez"}], "3.0": [{"title": "Twilight", "author": "Stephenie Meyer"}, {"title": "Ruthless Fae", "author": "Susanne Valenti, Caroline Peckham"}, {"title": "The Heart Forger", "author": "Rin Chupeco"}, {"title": "Throne of Secrets", "author": "Kerri Maniscalco"}, {"title": "The Scarlet Letter", "author": "Nathaniel Hawthorne"}, {"title": "Glass Sword", "author": "Victoria Aveyard"}, {"title": "Rebecca", "author": "Daphne du Maurier"}, {"title": "The Girl on the Train", "author": "Paula Hawkins"}, {"title": "King's Cage", "author": "Victoria Aveyard"}, {"title": "Six of Crows", "author": "Leigh Bardugo"}, {"title": "The Paper Palace", "author": "Miranda Cowley Heller"}, {"title": "Cold Mountain", "author": "Charles Frazier"}, {"title": "East of Eden", "author": "John Steinbeck"}, {"title": "The Invention of Wings", "author": "Sue Monk Kidd"}, {"title": "A Sky Beyond the Storm", "author": "Sabaa Tahir"}, {"title": "Romeo and Juliet", "author": "William Shakespeare"}, {"title": "The Atlas Six", "author": "Olivie Blake"}, {"title": "The Return", "author": "Nicholas Sparks"}, {"title": "Dead Until Dark", "author": "Charlaine Harris"}, {"title": "Circe", "author": "Madeline Miller"}, {"title": "The Chronicles of Narnia", "author": "C.S. Lewis"}, {"title": "The Bear and the Nightingale", "author": "Katherine Arden"}, {"title": "The Bone Witch", "author": "Rin Chupeco"}, {"title": "The Excellent Wife: A Biblical Perspective", "author": "Martha Peace"}, {"title": "The Giver", "author": "Lois Lowry"}, {"title": "The War of Two Queens", "author": "Jennifer L. Armentrout"}, {"title": "Stars of Fortune", "author": "Nora Roberts"}, {"title": "Wicked: The Life and Times of the Wicked Witch of the West", "author": "Gregory Maguire"}, {"title": "Wildest Dreams", "author": "Kristen Ashley"}, {"title": "The Awakening", "author": "Susanne Valenti, Caroline Peckham"}], "4.5": [{"title": "Onyx Storm", "author": "Rebecca Yarros"}, {"title": "The Slow Regard of Silent Things", "author": "Patrick Rothfuss"}, {"title": "City of Heavenly Fire", "author": "Cassandra Clare"}, {"title": "Gleam", "author": "Raven Kennedy"}, {"title": "City of Lost Souls", "author": "Cassandra Clare"}, {"title": "Daughter of Smoke & Bone", "author": "Laini Taylor"}, {"title": "Slaying the Vampire Conqueror", "author": "Carissa Broadbent"}, {"title": "City of Glass", "author": "Cassandra Clare"}, {"title": "Glow", "author": "Raven Kennedy"}, {"title": "Remarkably Bright Creatures", "author": "Shelby Van Pelt"}, {"title": "City of Ashes", "author": "Cassandra Clare"}, {"title": "City of Bones", "author": "Cassandra Clare"}, {"title": "Glint", "author": "Raven Kennedy"}, {"title": "Lady of Shadows", "author": "Melissa K. Roehrich"}], "2.0": [{"title": "Darkfever", "author": "Karen Marie Moning"}, {"title": "The Old Man and the Sea", "author": "Ernest Hemingway"}, {"title": "Good Omens", "author": "Terry Pratchett, Neil Gaiman"}], "3.25": [{"title": "King of Battle and Blood", "author": "Scarlett St. Clair"}], "2.5": [{"title": "A Deadly Education", "author": "Naomi Novik"}], "1.0": [{"title": "The Canterbury Tales", "author": "Geoffrey Chaucer"}, {"title": "Animal Farm", "author": "George Orwell"}], "2.75": [{"title": "Wuthering Heights", "author": "Emily Bront\u00eb"}]};
+const authorRead   = {"Sarah J. Maas": [{"title": "The Assassin's Blade", "rating": "5.0"}, {"title": "Throne of Glass", "rating": "4.0"}, {"title": "A Court of Mist and Fury", "rating": "5.0"}, {"title": "Tower of Dawn", "rating": "5.0"}, {"title": "A Court of Wings and Ruin", "rating": "5.0"}, {"title": "Queen of Shadows", "rating": "5.0"}, {"title": "House of Sky and Breath", "rating": "5.0"}, {"title": "Kingdom of Ash", "rating": "5.0"}, {"title": "Empire of Storms", "rating": "5.0"}, {"title": "Throne of Glass", "rating": "5.0"}, {"title": "A Court of Thorns and Roses", "rating": "5.0"}, {"title": "Crown of Midnight", "rating": "5.0"}, {"title": "House of Earth and Blood", "rating": "5.0"}, {"title": "Heir of Fire", "rating": "4.0"}, {"title": "A Court of Silver Flames", "rating": "5.0"}, {"title": "A Court of Frost and Starlight", "rating": "4.0"}], "Susanne Valenti, Caroline Peckham": [{"title": "Heartless Sky", "rating": "4.0"}, {"title": "Cursed Fates", "rating": "4.0"}, {"title": "Ruthless Fae", "rating": "3.0"}, {"title": "Savage Fae", "rating": "5.0"}, {"title": "Shadow Princess", "rating": "4.0"}, {"title": "Fated Throne", "rating": "5.0"}, {"title": "Dark Fae", "rating": "5.0"}, {"title": "Vicious Fae", "rating": "5.0"}, {"title": "The Reckoning", "rating": "4.0"}, {"title": "The Awakening", "rating": "3.0"}], "Jennifer L. Armentrout": [{"title": "Rage and Ruin", "rating": "4.0"}, {"title": "A Kingdom of Flesh and Fire", "rating": "5.0"}, {"title": "Storm and Fury", "rating": "4.0"}, {"title": "Grace and Glory", "rating": "4.0"}, {"title": "From Blood and Ash", "rating": "5.0"}, {"title": "The Crown of Gilded Bones", "rating": "4.0"}, {"title": "A Light in the Flame", "rating": "5.0"}, {"title": "The War of Two Queens", "rating": "3.0"}, {"title": "A Shadow in the Ember", "rating": "5.0"}], "Raven Kennedy": [{"title": "Goldfinch", "rating": "3.5"}, {"title": "Goldfinch", "rating": "3.5"}, {"title": "Gild", "rating": "4.25"}, {"title": "Gleam", "rating": "4.5"}, {"title": "Gold", "rating": "4.0"}, {"title": "Glow", "rating": "4.5"}, {"title": "Glint", "rating": "4.5"}], "J.K. Rowling": [{"title": "Harry Potter and the Order of the Phoenix", "rating": "5.0"}, {"title": "Harry Potter and the Deathly Hallows", "rating": "\u2014"}, {"title": "Harry Potter and the Chamber of Secrets", "rating": "5.0"}, {"title": "Harry Potter and the Sorcerer's Stone", "rating": "5.0"}, {"title": "Harry Potter and the Prisoner of Azkaban", "rating": "5.0"}, {"title": "Harry Potter and the Half-Blood Prince", "rating": "5.0"}, {"title": "Harry Potter and the Goblet of Fire", "rating": "5.0"}], "Cassandra Clare": [{"title": "City of Fallen Angels", "rating": "3.75"}, {"title": "City of Heavenly Fire", "rating": "4.5"}, {"title": "City of Lost Souls", "rating": "4.5"}, {"title": "City of Glass", "rating": "4.5"}, {"title": "City of Ashes", "rating": "4.5"}, {"title": "City of Bones", "rating": "4.5"}], "Stephanie Garber": [{"title": "A Curse for True Love", "rating": "5.0"}, {"title": "The Ballad of Never After", "rating": "5.0"}, {"title": "Finale", "rating": "5.0"}, {"title": "Caraval", "rating": "5.0"}, {"title": "Legendary", "rating": "5.0"}, {"title": "Once Upon a Broken Heart", "rating": "5.0"}], "Stephenie Meyer": [{"title": "Twilight", "rating": "3.0"}, {"title": "Midnight Sun", "rating": "\u2014"}, {"title": "Eclipse", "rating": "\u2014"}, {"title": "Breaking Dawn", "rating": "\u2014"}, {"title": "New Moon", "rating": "\u2014"}], "Kerri Maniscalco": [{"title": "Throne of Secrets", "rating": "3.0"}, {"title": "Kingdom of the Cursed", "rating": "5.0"}, {"title": "Throne of the Fallen", "rating": "4.0"}, {"title": "Kingdom of the Feared", "rating": "5.0"}, {"title": "Kingdom of the Wicked", "rating": "5.0"}], "Leigh Bardugo": [{"title": "Six of Crows", "rating": "3.0"}, {"title": "Shadow and Bone", "rating": "4.0"}, {"title": "Siege and Storm", "rating": "4.0"}, {"title": "Ninth House", "rating": "4.0"}, {"title": "Runtuh dan Tumbuh", "rating": "4.0"}]};
+const authorUnread = {"Sarah J. Maas": [{"title": "House of Flame and Shadow", "added": "2023/03/15"}], "Susanne Valenti, Caroline Peckham": [{"title": "Sorrow and Starlight", "added": "2022/01/27"}, {"title": "Origins of an Academy Bully", "added": "2021/12/24"}], "Jennifer L. Armentrout": [{"title": "Fall of Ruin and Wrath", "added": "2025/11/06"}, {"title": "White Hot Kiss", "added": "2023/09/13"}, {"title": "Stone Cold Touch", "added": "2023/09/13"}, {"title": "Every Last Breath", "added": "2023/09/13"}, {"title": "A Fire in the Flesh", "added": "2022/12/19"}], "Raven Kennedy": [{"title": "Signs of Cupidity", "added": "2022/05/09"}], "J.K. Rowling": [], "Cassandra Clare": [], "Stephanie Garber": [], "Stephenie Meyer": [], "Kerri Maniscalco": [], "Leigh Bardugo": [{"title": "Demon in the Wood Graphic Novel", "added": "2022/09/06"}, {"title": "King of Scars", "added": "2023/02/20"}]};
+const tbrByYear    = {"2025": [{"title": "Metal Slinger", "author": "Rachel Schneider", "added": "2025/05/24"}, {"title": "The Bond That Burns", "author": "Briar Boleyn", "added": "2025/05/25"}, {"title": "Blood of Hercules", "author": "Jasmine Mas", "added": "2025/05/27"}, {"title": "Riftborne", "author": "Parker Lennox, Bree Grenwich", "added": "2025/04/10"}, {"title": "Anathema", "author": "Keri Lake", "added": "2025/05/24"}, {"title": "Shaedes of Power", "author": "Jenny Grimes", "added": "2025/03/30"}, {"title": "The Blackened Blade", "author": "Isla Davon", "added": "2025/05/24"}, {"title": "A Kiss of Iron", "author": "Clare Sager", "added": "2025/04/10"}, {"title": "Rain of Shadows and Endings", "author": "Melissa K. Roehrich", "added": "2025/05/26"}, {"title": "Fall of Ruin and Wrath", "author": "Jennifer L. Armentrout", "added": "2025/11/06"}, {"title": "Bewitched", "author": "Laura Thalassa", "added": "2025/04/10"}, {"title": "On Wings of Blood", "author": "Briar Boleyn", "added": "2025/04/08"}, {"title": "Ledge", "author": "Stacey McEwan", "added": "2025/03/30"}, {"title": "Empire of Flame and Thorns", "author": "Marion Blackwood", "added": "2025/04/10"}, {"title": "Crowntide", "author": "Alex Aster", "added": "2025/07/28"}, {"title": "Heartless", "author": "Marissa Meyer", "added": "2025/03/30"}, {"title": "Blood Over Bright Haven", "author": "M.L. Wang", "added": "2025/05/24"}, {"title": "Shield of Sparrows", "author": "Devney Perry", "added": "2025/05/24"}, {"title": "Worthy of Fate", "author": "A.N. Caudle", "added": "2025/04/10"}, {"title": "The Inheritance Games", "author": "Jennifer Lynn Barnes", "added": "2025/11/06"}, {"title": "Silver Elite", "author": "Dani Francis", "added": "2025/12/24"}, {"title": "The Road of Bones", "author": "Demi Winters", "added": "2025/05/24"}], "2024": [{"title": "The Games Gods Play", "author": "Abigail Owen", "added": "2024/10/17"}, {"title": "Winter's Captive", "author": "Elle Madison, Robin D. Mahle", "added": "2024/03/03"}, {"title": "A Queen This Fierce and Deadly", "author": "Stacia Stark", "added": "2024/03/06"}, {"title": "Scarlet Princess", "author": "Elle Madison, Robin D. Mahle", "added": "2024/03/03"}, {"title": "City of Gods and Monsters", "author": "Kayla Edwards", "added": "2024/11/20"}, {"title": "The Ashes and the Star-Cursed King", "author": "Carissa Broadbent", "added": "2024/03/06"}, {"title": "A Dawn of Onyx", "author": "Kate Golden", "added": "2024/04/09"}, {"title": "Hollow Court", "author": "Elle Madison, Robin D. Mahle", "added": "2024/03/03"}, {"title": "One Dark Window", "author": "Rachel Gillig", "added": "2024/04/10"}, {"title": "Martha Stewart's Homekeeping Handbook: The Essential Guide to Caring for Everything in Your Home", "author": "Martha Stewart", "added": "2024/11/20"}, {"title": "House of Beating Wings", "author": "Olivia Wildenstein", "added": "2024/11/20"}, {"title": "Bend Her", "author": "Cassie Alexander", "added": "2024/04/09"}, {"title": "Quicksilver", "author": "Callie Hart", "added": "2024/11/20"}, {"title": "Divine Rivals", "author": "Rebecca Ross", "added": "2024/07/14"}, {"title": "The Stars are Dying", "author": "Chloe C. Pe\u00f1aranda", "added": "2024/11/20"}, {"title": "Fighting Destiny", "author": "Amelia Hutchins", "added": "2024/07/14"}, {"title": "Burn of the Everflame", "author": "Penn Cole", "added": "2024/07/12"}, {"title": "Flames of Chaos", "author": "Amelia Hutchins", "added": "2024/07/14"}, {"title": "Defy the Night", "author": "Brigid Kemmerer", "added": "2024/07/09"}, {"title": "The Will and the Wilds", "author": "Charlie N. Holmberg", "added": "2024/03/03"}, {"title": "A Kingdom of Stars and Shadows", "author": "Holly Renee", "added": "2024/04/10"}, {"title": "The Death King", "author": "Penelope Barsetti", "added": "2024/11/20"}], "2021": [{"title": "The Picture of Dorian Gray", "author": "Oscar Wilde", "added": "2021/09/28"}, {"title": "Rebel", "author": "Bernard Cornwell", "added": "2021/08/04"}, {"title": "The Way of Kings", "author": "Brandon Sanderson", "added": "2021/02/06"}, {"title": "Water for Elephants", "author": "Sara Gruen", "added": "2021/09/28"}, {"title": "A Tale of Two Cities", "author": "Charles Dickens", "added": "2021/09/28"}, {"title": "The Alchemist", "author": "Paulo Coelho", "added": "2021/09/01"}, {"title": "Brave New World / Brave New World Revisited", "author": "Aldous Huxley", "added": "2021/09/28"}, {"title": "It Ends With Us", "author": "Colleen Hoover", "added": "2021/12/02"}, {"title": "Violeta", "author": "Isabel Allende", "added": "2021/08/25"}, {"title": "The Screwtape Letters", "author": "C.S. Lewis", "added": "2021/09/28"}, {"title": "Les Mis\u00e9rables", "author": "Victor Hugo", "added": "2021/09/28"}, {"title": "The Last Kingdom", "author": "Bernard Cornwell", "added": "2021/08/04"}, {"title": "The Bell Jar", "author": "Sylvia Plath", "added": "2021/09/28"}, {"title": "America's First Daughter", "author": "Laura Kamoie, Stephanie Dray", "added": "2021/08/04"}, {"title": "The Judge's List", "author": "John Grisham", "added": "2021/08/25"}, {"title": "Crime and Punishment (Abridged)", "author": "Fyodor Dostoevsky", "added": "2021/09/28"}, {"title": "The Saints of Swallow Hill", "author": "Donna Everhart", "added": "2021/08/25"}, {"title": "A Farewell to Arms", "author": "Ernest Hemingway", "added": "2021/09/30"}, {"title": "Origins of an Academy Bully", "author": "Susanne Valenti, Caroline Peckham", "added": "2021/12/24"}, {"title": "One Flew Over the Cuckoo's Nest", "author": "Ken Kesey", "added": "2021/09/28"}, {"title": "Mexican Gothic", "author": "Silvia Moreno-Garcia", "added": "2021/08/25"}, {"title": "A Clockwork Orange", "author": "Anthony Burgess", "added": "2021/09/28"}, {"title": "Emma", "author": "Jane Austen", "added": "2021/09/09"}, {"title": "The Professor", "author": "Robert Bailey", "added": "2021/08/04"}, {"title": "Beasts of Prey", "author": "Ayana Gray", "added": "2021/08/16"}, {"title": "The Boy in the Striped Pajamas", "author": "John Boyne", "added": "2021/09/28"}, {"title": "War and Peace", "author": "Helen Edmundson, Leo Tolstoy", "added": "2021/09/28"}, {"title": "Great Expectations", "author": "Charles Dickens", "added": "2021/09/28"}], "2022": [{"title": "The Golden Dynasty", "author": "Kristen Ashley", "added": "2022/08/11"}, {"title": "Signs of Cupidity", "author": "Raven Kennedy", "added": "2022/05/09"}, {"title": "Deathmaker", "author": "Lindsay Buroker", "added": "2022/12/21"}, {"title": "Air Awakens", "author": "Elise Kova", "added": "2022/05/09"}, {"title": "The Girl Who Kicked the Hornet's Nest", "author": "Stieg Larsson", "added": "2022/10/17"}, {"title": "Sorrow and Starlight", "author": "Susanne Valenti, Caroline Peckham", "added": "2022/01/27"}, {"title": "Red Rising", "author": "Pierce Brown", "added": "2022/07/08"}, {"title": "The Girl Who Played with Fire", "author": "Stieg Larsson", "added": "2022/10/17"}, {"title": "A Court of Honey and Ash", "author": "Shannon Mayer, Kelly St. Clare", "added": "2022/05/09"}, {"title": "Pestilence", "author": "Laura Thalassa", "added": "2022/10/02"}, {"title": "A Deal with the Elf King", "author": "Elise Kova", "added": "2022/05/09"}, {"title": "Balanced on the Blade's Edge", "author": "Lindsay Buroker", "added": "2022/12/21"}, {"title": "Demon in the Wood Graphic Novel", "author": "Leigh Bardugo", "added": "2022/09/06"}, {"title": "Between Wrath and Mercy", "author": "Jess Wisecup", "added": "2022/07/10"}, {"title": "Lilac Girls", "author": "Martha Hall Kelly", "added": "2022/10/14"}, {"title": "Praying the Scriptures for Your Children: Discover How to Pray God's Will for Their Lives", "author": "Jodie Berndt", "added": "2022/12/27"}, {"title": "Dark Lover", "author": "J.R. Ward", "added": "2022/05/09"}, {"title": "My Sister's Keeper", "author": "Jodi Picoult", "added": "2022/12/21"}, {"title": "Bloodfever", "author": "Karen Marie Moning", "added": "2022/08/12"}, {"title": "The Winter King", "author": "C.L. Wilson", "added": "2022/12/27"}, {"title": "The Unseelie Prince", "author": "Kathryn Ann Kingsley", "added": "2022/07/28"}, {"title": "The Fifth Season", "author": "N.K. Jemisin", "added": "2022/12/30"}, {"title": "Angelfall", "author": "Susan Ee", "added": "2022/08/09"}, {"title": "The Song of the Marked", "author": "S.M. Gaither", "added": "2022/07/11"}, {"title": "Elantris", "author": "Brandon Sanderson", "added": "2022/06/23"}, {"title": "The City of Brass", "author": "S.A. Chakraborty", "added": "2022/08/09"}, {"title": "The Devil in the White City: Murder, Magic, and Madness at the Fair That Changed America", "author": "Erik Larson", "added": "2022/01/04"}, {"title": "David Copperfield", "author": "Charles Dickens", "added": "2022/02/17"}, {"title": "The Elf Tangent", "author": "Lindsay Buroker", "added": "2022/07/08"}, {"title": "The Office BFFs: Tales of The Office from Two Best Friends Who Were There", "author": "Angela Kinsey, Jenna Fischer", "added": "2022/12/15"}, {"title": "A Fire in the Flesh", "author": "Jennifer L. Armentrout", "added": "2022/12/19"}], "2023": [{"title": "Finnikin of the Rock", "author": "Melina Marchetta", "added": "2023/08/30"}, {"title": "Three Dark Crowns", "author": "Kendare Blake", "added": "2023/04/13"}, {"title": "House of Marionne", "author": "J. Elle", "added": "2023/03/24"}, {"title": "Daughter of the Moon Goddess", "author": "Sue Lynn Tan", "added": "2023/03/09"}, {"title": "Dark Water Daughter", "author": "H.M. Long", "added": "2023/08/10"}, {"title": "Ace of Shades", "author": "Amanda Foody", "added": "2023/03/03"}, {"title": "Daughter of the Forest", "author": "Juliet Marillier", "added": "2023/09/13"}, {"title": "For the Wolf", "author": "Hannah Whitten", "added": "2023/03/04"}, {"title": "The Shadow Glass", "author": "Rin Chupeco", "added": "2023/03/03"}, {"title": "The Jasad Heir", "author": "Sara Hashem", "added": "2023/08/10"}, {"title": "House of Flame and Shadow", "author": "Sarah J. Maas", "added": "2023/03/15"}, {"title": "A Heart So Fierce and Broken", "author": "Brigid Kemmerer", "added": "2023/03/09"}, {"title": "White Hot Kiss", "author": "Jennifer L. Armentrout", "added": "2023/09/13"}, {"title": "Moon Called", "author": "Patricia Briggs", "added": "2023/03/10"}, {"title": "The Witch Collector", "author": "Charissa Weaks", "added": "2023/03/15"}, {"title": "The Prisoner's Throne ", "author": "Holly Black", "added": "2023/08/10"}, {"title": "Kingdom of Spirit and Shadow", "author": "Scarlett St. Clair", "added": "2023/09/12"}, {"title": "Stone Cold Touch", "author": "Jennifer L. Armentrout", "added": "2023/09/13"}, {"title": "King of Scars", "author": "Leigh Bardugo", "added": "2023/02/20"}, {"title": "Nightshade", "author": "Andrea Cremer", "added": "2023/08/31"}, {"title": "Haunting Adeline", "author": "H.D. Carlton", "added": "2023/09/13"}, {"title": "Verity", "author": "Colleen Hoover", "added": "2023/04/08"}, {"title": "Every Last Breath", "author": "Jennifer L. Armentrout", "added": "2023/09/13"}, {"title": "Pretty Girls Make Graves", "author": "Steffanie Holmes", "added": "2023/03/09"}, {"title": "Daughter of the Drowned Empire", "author": "Frankie Diane Mallis", "added": "2023/08/31"}, {"title": "Lords of the Hunt", "author": "Kate King", "added": "2023/03/05"}, {"title": "The Goblin Emperor", "author": "Katherine Addison", "added": "2023/06/19"}, {"title": "A Crown of Ivy and Glass", "author": "Claire Legrand", "added": "2023/08/10"}], "2020": [{"title": "I Know This Much Is True", "author": "Wally Lamb", "added": "2020/12/22"}, {"title": "This Tender Land", "author": "William Kent Krueger", "added": "2020/12/01"}, {"title": "Fall of Giants", "author": "Ken Follett", "added": "2020/11/02"}, {"title": "Half Broke Horses: A True-Life Novel", "author": "Jeannette Walls", "added": "2020/12/22"}], "2018": [{"title": "Drums of Autumn", "author": "Diana Gabaldon", "added": "2018/03/27"}, {"title": "The Grapes of Wrath", "author": "John Steinbeck", "added": "2018/03/30"}, {"title": "Ordinary Grace", "author": "William Kent Krueger", "added": "2018/03/30"}], "2017": [{"title": "A Piece of the World", "author": "Christina Baker Kline", "added": "2017/09/28"}], "2026": [{"title": "Evermore #2", "author": "Julie Soto", "added": "2026/02/21"}, {"title": "The Queen's Rising", "author": "Rebecca Ross", "added": "2026/01/09"}, {"title": "The Everlasting", "author": "Alix E. Harrow", "added": "2026/01/19"}, {"title": "Wild Reverence", "author": "Rebecca Ross", "added": "2026/01/19"}]};
+const ageBuckets   = {"< 1 year": [{"title": "Metal Slinger", "author": "Rachel Schneider", "added": "2025/05/24", "days": 283}, {"title": "The Bond That Burns", "author": "Briar Boleyn", "added": "2025/05/25", "days": 282}, {"title": "Blood of Hercules", "author": "Jasmine Mas", "added": "2025/05/27", "days": 280}, {"title": "Riftborne", "author": "Parker Lennox, Bree Grenwich", "added": "2025/04/10", "days": 327}, {"title": "Anathema", "author": "Keri Lake", "added": "2025/05/24", "days": 283}, {"title": "Shaedes of Power", "author": "Jenny Grimes", "added": "2025/03/30", "days": 338}, {"title": "The Blackened Blade", "author": "Isla Davon", "added": "2025/05/24", "days": 283}, {"title": "A Kiss of Iron", "author": "Clare Sager", "added": "2025/04/10", "days": 327}, {"title": "Rain of Shadows and Endings", "author": "Melissa K. Roehrich", "added": "2025/05/26", "days": 281}, {"title": "Fall of Ruin and Wrath", "author": "Jennifer L. Armentrout", "added": "2025/11/06", "days": 117}, {"title": "Bewitched", "author": "Laura Thalassa", "added": "2025/04/10", "days": 327}, {"title": "On Wings of Blood", "author": "Briar Boleyn", "added": "2025/04/08", "days": 329}, {"title": "Evermore #2", "author": "Julie Soto", "added": "2026/02/21", "days": 10}, {"title": "Ledge", "author": "Stacey McEwan", "added": "2025/03/30", "days": 338}, {"title": "Empire of Flame and Thorns", "author": "Marion Blackwood", "added": "2025/04/10", "days": 327}, {"title": "The Queen's Rising", "author": "Rebecca Ross", "added": "2026/01/09", "days": 53}, {"title": "Crowntide", "author": "Alex Aster", "added": "2025/07/28", "days": 218}, {"title": "Heartless", "author": "Marissa Meyer", "added": "2025/03/30", "days": 338}, {"title": "Blood Over Bright Haven", "author": "M.L. Wang", "added": "2025/05/24", "days": 283}, {"title": "The Everlasting", "author": "Alix E. Harrow", "added": "2026/01/19", "days": 43}, {"title": "Shield of Sparrows", "author": "Devney Perry", "added": "2025/05/24", "days": 283}, {"title": "Worthy of Fate", "author": "A.N. Caudle", "added": "2025/04/10", "days": 327}, {"title": "The Inheritance Games", "author": "Jennifer Lynn Barnes", "added": "2025/11/06", "days": 117}, {"title": "Wild Reverence", "author": "Rebecca Ross", "added": "2026/01/19", "days": 43}, {"title": "Silver Elite", "author": "Dani Francis", "added": "2025/12/24", "days": 69}, {"title": "The Road of Bones", "author": "Demi Winters", "added": "2025/05/24", "days": 283}], "1-2 years": [{"title": "The Games Gods Play", "author": "Abigail Owen", "added": "2024/10/17", "days": 502}, {"title": "A Queen This Fierce and Deadly", "author": "Stacia Stark", "added": "2024/03/06", "days": 727}, {"title": "City of Gods and Monsters", "author": "Kayla Edwards", "added": "2024/11/20", "days": 468}, {"title": "The Ashes and the Star-Cursed King", "author": "Carissa Broadbent", "added": "2024/03/06", "days": 727}, {"title": "A Dawn of Onyx", "author": "Kate Golden", "added": "2024/04/09", "days": 693}, {"title": "One Dark Window", "author": "Rachel Gillig", "added": "2024/04/10", "days": 692}, {"title": "Martha Stewart's Homekeeping Handbook: The Essential Guide to Caring for Everything in Your Home", "author": "Martha Stewart", "added": "2024/11/20", "days": 468}, {"title": "House of Beating Wings", "author": "Olivia Wildenstein", "added": "2024/11/20", "days": 468}, {"title": "Bend Her", "author": "Cassie Alexander", "added": "2024/04/09", "days": 693}, {"title": "Quicksilver", "author": "Callie Hart", "added": "2024/11/20", "days": 468}, {"title": "Divine Rivals", "author": "Rebecca Ross", "added": "2024/07/14", "days": 597}, {"title": "The Stars are Dying", "author": "Chloe C. Pe\u00f1aranda", "added": "2024/11/20", "days": 468}, {"title": "Fighting Destiny", "author": "Amelia Hutchins", "added": "2024/07/14", "days": 597}, {"title": "Burn of the Everflame", "author": "Penn Cole", "added": "2024/07/12", "days": 599}, {"title": "Flames of Chaos", "author": "Amelia Hutchins", "added": "2024/07/14", "days": 597}, {"title": "Defy the Night", "author": "Brigid Kemmerer", "added": "2024/07/09", "days": 602}, {"title": "A Kingdom of Stars and Shadows", "author": "Holly Renee", "added": "2024/04/10", "days": 692}, {"title": "The Death King", "author": "Penelope Barsetti", "added": "2024/11/20", "days": 468}], "2-3 years": [{"title": "Winter's Captive", "author": "Elle Madison, Robin D. Mahle", "added": "2024/03/03", "days": 730}, {"title": "Finnikin of the Rock", "author": "Melina Marchetta", "added": "2023/08/30", "days": 916}, {"title": "Three Dark Crowns", "author": "Kendare Blake", "added": "2023/04/13", "days": 1055}, {"title": "Scarlet Princess", "author": "Elle Madison, Robin D. Mahle", "added": "2024/03/03", "days": 730}, {"title": "House of Marionne", "author": "J. Elle", "added": "2023/03/24", "days": 1075}, {"title": "Daughter of the Moon Goddess", "author": "Sue Lynn Tan", "added": "2023/03/09", "days": 1090}, {"title": "Dark Water Daughter", "author": "H.M. Long", "added": "2023/08/10", "days": 936}, {"title": "Daughter of the Forest", "author": "Juliet Marillier", "added": "2023/09/13", "days": 902}, {"title": "The Jasad Heir", "author": "Sara Hashem", "added": "2023/08/10", "days": 936}, {"title": "House of Flame and Shadow", "author": "Sarah J. Maas", "added": "2023/03/15", "days": 1084}, {"title": "Hollow Court", "author": "Elle Madison, Robin D. Mahle", "added": "2024/03/03", "days": 730}, {"title": "A Heart So Fierce and Broken", "author": "Brigid Kemmerer", "added": "2023/03/09", "days": 1090}, {"title": "White Hot Kiss", "author": "Jennifer L. Armentrout", "added": "2023/09/13", "days": 902}, {"title": "Moon Called", "author": "Patricia Briggs", "added": "2023/03/10", "days": 1089}, {"title": "The Witch Collector", "author": "Charissa Weaks", "added": "2023/03/15", "days": 1084}, {"title": "The Prisoner's Throne ", "author": "Holly Black", "added": "2023/08/10", "days": 936}, {"title": "Kingdom of Spirit and Shadow", "author": "Scarlett St. Clair", "added": "2023/09/12", "days": 903}, {"title": "Stone Cold Touch", "author": "Jennifer L. Armentrout", "added": "2023/09/13", "days": 902}, {"title": "Nightshade", "author": "Andrea Cremer", "added": "2023/08/31", "days": 915}, {"title": "Haunting Adeline", "author": "H.D. Carlton", "added": "2023/09/13", "days": 902}, {"title": "Verity", "author": "Colleen Hoover", "added": "2023/04/08", "days": 1060}, {"title": "Every Last Breath", "author": "Jennifer L. Armentrout", "added": "2023/09/13", "days": 902}, {"title": "Pretty Girls Make Graves", "author": "Steffanie Holmes", "added": "2023/03/09", "days": 1090}, {"title": "The Will and the Wilds", "author": "Charlie N. Holmberg", "added": "2024/03/03", "days": 730}, {"title": "Daughter of the Drowned Empire", "author": "Frankie Diane Mallis", "added": "2023/08/31", "days": 915}, {"title": "Lords of the Hunt", "author": "Kate King", "added": "2023/03/05", "days": 1094}, {"title": "The Goblin Emperor", "author": "Katherine Addison", "added": "2023/06/19", "days": 988}, {"title": "A Crown of Ivy and Glass", "author": "Claire Legrand", "added": "2023/08/10", "days": 936}], "3-5 years": [{"title": "The Picture of Dorian Gray", "author": "Oscar Wilde", "added": "2021/09/28", "days": 1617}, {"title": "The Golden Dynasty", "author": "Kristen Ashley", "added": "2022/08/11", "days": 1300}, {"title": "Signs of Cupidity", "author": "Raven Kennedy", "added": "2022/05/09", "days": 1394}, {"title": "Rebel", "author": "Bernard Cornwell", "added": "2021/08/04", "days": 1672}, {"title": "Water for Elephants", "author": "Sara Gruen", "added": "2021/09/28", "days": 1617}, {"title": "A Tale of Two Cities", "author": "Charles Dickens", "added": "2021/09/28", "days": 1617}, {"title": "Deathmaker", "author": "Lindsay Buroker", "added": "2022/12/21", "days": 1168}, {"title": "Air Awakens", "author": "Elise Kova", "added": "2022/05/09", "days": 1394}, {"title": "The Alchemist", "author": "Paulo Coelho", "added": "2021/09/01", "days": 1644}, {"title": "The Girl Who Kicked the Hornet's Nest", "author": "Stieg Larsson", "added": "2022/10/17", "days": 1233}, {"title": "Sorrow and Starlight", "author": "Susanne Valenti, Caroline Peckham", "added": "2022/01/27", "days": 1496}, {"title": "Brave New World / Brave New World Revisited", "author": "Aldous Huxley", "added": "2021/09/28", "days": 1617}, {"title": "Red Rising", "author": "Pierce Brown", "added": "2022/07/08", "days": 1334}, {"title": "The Girl Who Played with Fire", "author": "Stieg Larsson", "added": "2022/10/17", "days": 1233}, {"title": "It Ends With Us", "author": "Colleen Hoover", "added": "2021/12/02", "days": 1552}, {"title": "A Court of Honey and Ash", "author": "Shannon Mayer, Kelly St. Clare", "added": "2022/05/09", "days": 1394}, {"title": "Ace of Shades", "author": "Amanda Foody", "added": "2023/03/03", "days": 1096}, {"title": "Violeta", "author": "Isabel Allende", "added": "2021/08/25", "days": 1651}, {"title": "Pestilence", "author": "Laura Thalassa", "added": "2022/10/02", "days": 1248}, {"title": "The Screwtape Letters", "author": "C.S. Lewis", "added": "2021/09/28", "days": 1617}, {"title": "Les Mis\u00e9rables", "author": "Victor Hugo", "added": "2021/09/28", "days": 1617}, {"title": "For the Wolf", "author": "Hannah Whitten", "added": "2023/03/04", "days": 1095}, {"title": "The Last Kingdom", "author": "Bernard Cornwell", "added": "2021/08/04", "days": 1672}, {"title": "The Bell Jar", "author": "Sylvia Plath", "added": "2021/09/28", "days": 1617}, {"title": "The Shadow Glass", "author": "Rin Chupeco", "added": "2023/03/03", "days": 1096}, {"title": "America's First Daughter", "author": "Laura Kamoie, Stephanie Dray", "added": "2021/08/04", "days": 1672}, {"title": "A Deal with the Elf King", "author": "Elise Kova", "added": "2022/05/09", "days": 1394}, {"title": "Balanced on the Blade's Edge", "author": "Lindsay Buroker", "added": "2022/12/21", "days": 1168}, {"title": "Demon in the Wood Graphic Novel", "author": "Leigh Bardugo", "added": "2022/09/06", "days": 1274}, {"title": "The Judge's List", "author": "John Grisham", "added": "2021/08/25", "days": 1651}, {"title": "Between Wrath and Mercy", "author": "Jess Wisecup", "added": "2022/07/10", "days": 1332}, {"title": "Crime and Punishment (Abridged)", "author": "Fyodor Dostoevsky", "added": "2021/09/28", "days": 1617}, {"title": "Lilac Girls", "author": "Martha Hall Kelly", "added": "2022/10/14", "days": 1236}, {"title": "Praying the Scriptures for Your Children: Discover How to Pray God's Will for Their Lives", "author": "Jodie Berndt", "added": "2022/12/27", "days": 1162}, {"title": "Dark Lover", "author": "J.R. Ward", "added": "2022/05/09", "days": 1394}, {"title": "The Saints of Swallow Hill", "author": "Donna Everhart", "added": "2021/08/25", "days": 1651}, {"title": "A Farewell to Arms", "author": "Ernest Hemingway", "added": "2021/09/30", "days": 1615}, {"title": "King of Scars", "author": "Leigh Bardugo", "added": "2023/02/20", "days": 1107}, {"title": "My Sister's Keeper", "author": "Jodi Picoult", "added": "2022/12/21", "days": 1168}, {"title": "Bloodfever", "author": "Karen Marie Moning", "added": "2022/08/12", "days": 1299}, {"title": "Origins of an Academy Bully", "author": "Susanne Valenti, Caroline Peckham", "added": "2021/12/24", "days": 1530}, {"title": "The Winter King", "author": "C.L. Wilson", "added": "2022/12/27", "days": 1162}, {"title": "One Flew Over the Cuckoo's Nest", "author": "Ken Kesey", "added": "2021/09/28", "days": 1617}, {"title": "The Unseelie Prince", "author": "Kathryn Ann Kingsley", "added": "2022/07/28", "days": 1314}, {"title": "The Fifth Season", "author": "N.K. Jemisin", "added": "2022/12/30", "days": 1159}, {"title": "Angelfall", "author": "Susan Ee", "added": "2022/08/09", "days": 1302}, {"title": "The Song of the Marked", "author": "S.M. Gaither", "added": "2022/07/11", "days": 1331}, {"title": "Mexican Gothic", "author": "Silvia Moreno-Garcia", "added": "2021/08/25", "days": 1651}, {"title": "Elantris", "author": "Brandon Sanderson", "added": "2022/06/23", "days": 1349}, {"title": "The City of Brass", "author": "S.A. Chakraborty", "added": "2022/08/09", "days": 1302}, {"title": "The Devil in the White City: Murder, Magic, and Madness at the Fair That Changed America", "author": "Erik Larson", "added": "2022/01/04", "days": 1519}, {"title": "A Clockwork Orange", "author": "Anthony Burgess", "added": "2021/09/28", "days": 1617}, {"title": "Emma", "author": "Jane Austen", "added": "2021/09/09", "days": 1636}, {"title": "David Copperfield", "author": "Charles Dickens", "added": "2022/02/17", "days": 1475}, {"title": "The Elf Tangent", "author": "Lindsay Buroker", "added": "2022/07/08", "days": 1334}, {"title": "The Office BFFs: Tales of The Office from Two Best Friends Who Were There", "author": "Angela Kinsey, Jenna Fischer", "added": "2022/12/15", "days": 1174}, {"title": "The Professor", "author": "Robert Bailey", "added": "2021/08/04", "days": 1672}, {"title": "Beasts of Prey", "author": "Ayana Gray", "added": "2021/08/16", "days": 1660}, {"title": "The Boy in the Striped Pajamas", "author": "John Boyne", "added": "2021/09/28", "days": 1617}, {"title": "A Fire in the Flesh", "author": "Jennifer L. Armentrout", "added": "2022/12/19", "days": 1170}, {"title": "War and Peace", "author": "Helen Edmundson, Leo Tolstoy", "added": "2021/09/28", "days": 1617}, {"title": "Great Expectations", "author": "Charles Dickens", "added": "2021/09/28", "days": 1617}], "5+ years": [{"title": "The Way of Kings", "author": "Brandon Sanderson", "added": "2021/02/06", "days": 1851}, {"title": "I Know This Much Is True", "author": "Wally Lamb", "added": "2020/12/22", "days": 1897}, {"title": "Drums of Autumn", "author": "Diana Gabaldon", "added": "2018/03/27", "days": 2898}, {"title": "The Grapes of Wrath", "author": "John Steinbeck", "added": "2018/03/30", "days": 2895}, {"title": "A Piece of the World", "author": "Christina Baker Kline", "added": "2017/09/28", "days": 3078}, {"title": "Ordinary Grace", "author": "William Kent Krueger", "added": "2018/03/30", "days": 2895}, {"title": "This Tender Land", "author": "William Kent Krueger", "added": "2020/12/01", "days": 1918}, {"title": "Fall of Giants", "author": "Ken Follett", "added": "2020/11/02", "days": 1947}, {"title": "Half Broke Horses: A True-Life Novel", "author": "Jeannette Walls", "added": "2020/12/22", "days": 1897}]};
+
+function barChart(id, labels, data, color, onClick) {
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 6, hoverBackgroundColor: '#8b4513' }] },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } },
+      onClick: (e, els) => { if (els.length) onClick(labels[els[0].index]); }
+    }
+  });
+}
+
+barChart('yearChart',   ["2017", "2018", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],       [20, 3, 26, 24, 48, 62, 29, 17, 6],       '#c8923a', showYear);
+barChart('ratingChart', ["5.0", "4.75", "4.5", "4.25", "4.0", "3.75", "3.5", "3.25", "3.0", "2.75", "2.5", "2.0", "1.0"],     [75, 6, 14, 5, 67, 6, 5, 1, 30, 1, 1, 3, 2],     '#8b4513', showRating);
+barChart('tbrChart',    ["2017", "2018", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],   [1, 3, 4, 28, 31, 28, 22, 22, 4],   '#e8d5b7', showTbrYear);
+barChart('authorChart', ["Sarah J. Maas", "Susanne Valenti, Caroline Peckham", "Jennifer L. Armentrout", "Raven Kennedy", "J.K. Rowling", "Cassandra Clare", "Stephanie Garber", "Stephenie Meyer", "Kerri Maniscalco", "Leigh Bardugo"],   [16, 10, 9, 7, 7, 6, 6, 5, 5, 5], '#c8923a', showAuthor);
+
+function openModal(title, sub, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalSub').textContent   = sub;
+  document.getElementById('modalBody').innerHTML    = html;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+
+function bookRow(b, meta) {
+  return `<div class="modal-book">
+    <div><div class="modal-book-title">${b.title}</div><div class="modal-book-author">${b.author||''}</div></div>
+    <div class="modal-book-meta">${meta(b)}</div>
+  </div>`;
+}
+
+function showYear(year) {
+  const books = byYear[year]||[];
+  openModal(`Books Read in ${year}`, `${books.length} book${books.length!==1?'s':''}`,
+    books.map(b => bookRow(b, b => b.rating ? '★ '+b.rating : '—')).join(''));
+}
+
+function showRating(rating) {
+  const books = ratingMap[rating]||[];
+  openModal(`Rated ${rating} ★`, `${books.length} book${books.length!==1?'s':''}`,
+    books.map(b => bookRow(b, ()=>'')).join(''));
+}
+
+function showTbrYear(year) {
+  const books = tbrByYear[year]||[];
+  openModal(`TBR Added in ${year}`, `${books.length} book${books.length!==1?'s':''} added`,
+    books.map(b => bookRow(b, b => b.added||'')).join(''));
+}
+
+function showAuthor(author) {
+  const read   = authorRead[author]||[];
+  const unread = authorUnread[author]||[];
+  const readHtml = read.map(b => bookRow(b, b => b.rating ? '★ '+b.rating : '—')).join('');
+  const unreadHtml = unread.length
+    ? `<div class="modal-section-label">📚 On Your TBR (${unread.length} book${unread.length!==1?'s':''})</div>`
+      + unread.map(b => bookRow(b, b => b.added||'')).join('')
+    : `<div class="modal-section-label" style="color:#bbb">No unread books by this author on TBR.</div>`;
+  openModal(author, `${read.length} book${read.length!==1?'s':''} read`, readHtml + unreadHtml);
+}
+
+function showAgeBucket(bucket) {
+  const books = [...(ageBuckets[bucket]||[])].sort((a,b)=>b.days-a.days);
+  openModal(`TBR — Waiting ${bucket}`, `${books.length} book${books.length!==1?'s':''} · oldest first`,
+    books.map(b=>`<div class="modal-book">
+      <div><div class="modal-book-title">${b.title}</div><div class="modal-book-author">${b.author}</div></div>
+      <div class="modal-book-meta" style="font-size:0.8em;color:#7a6a58">${b.added}</div>
+    </div>`).join(''));
+}
+</script>
 </body>
 </html>
